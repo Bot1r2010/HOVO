@@ -1,56 +1,73 @@
 const API_KEY = "c67e3943b1537eb384b2ac2193719538";
-const API_URL = "https://api.openweathermap.org/data/2.5/weather";
+const API = "https://api.openweathermap.org/data/2.5/weather";
 
 const cityInput = document.getElementById("cityInput");
-const searchBtn = document.getElementById("searchBtn");
 const weatherInfo = document.getElementById("weatherInfo");
+const searchBtn = document.getElementById("searchBtn");
+const bg = document.getElementById("bg");
 
-async function fetchWeather(query) {
-    const response = await fetch(
-        `${API_URL}?q=${query}&units=metric&appid=${API_KEY}`
-    );
+const images = {
+    Clear: [
+        "https://images.unsplash.com/1501973801540-537f08ccae7b",
+        "https://images.unsplash.com/1501785888041-af3ef285b470"
+    ],
+    Clouds: [
+        "https://images.unsplash.com/1501630834273-4b5604d2ee31",
+        "https://images.unsplash.com/1527482797697-8795b05a13fe"
+    ],
+    Rain: [
+        "https://images.unsplash.com/1504384308090-c894fdcc538d",
+        "https://images.unsplash.com/1519692933481-e162a57d6721"
+    ],
+    Snow: [
+        "https://images.unsplash.com/1483728642387-6c3bdd6c93e5"
+    ],
+    Thunderstorm: [
+        "https://images.unsplash.com/1500673922987-e212871fec22"
+    ],
+    Mist: [
+        "https://images.unsplash.com/1500530855697-b586d89ba3ee"
+    ]
+};
 
-    const data = await response.json();
+const setBackground = weather => {
+    const list = images[weather] || images.Clear;
+    const img = list[Math.floor(Math.random() * list.length)];
 
-    if (data.cod !== 200) {
-        throw new Error("Not found");
-    }
+    bg.style.opacity = 0;
+    setTimeout(() => {
+        bg.style.backgroundImage = `url("${img}")`;
+        bg.style.opacity = 1;
+    }, 300);
+};
 
-    return data;
-}
+const getWeather = async city => {
+    const res = await fetch(`${API}?q=${city}&units=metric&appid=${API_KEY}`);
+    if (!res.ok) throw 0;
+    return res.json();
+};
 
-async function submit() {
-    const query = cityInput.value.trim();
-    if (!query) return;
+const render = data => {
+    setBackground(data.weather[0].main);
+
+    weatherInfo.innerHTML = `
+        <div class="city">${data.name}, ${data.sys.country}</div>
+        <img class="weather-icon"
+             src="https://openweathermap.org/img/wn/${data.weather[0].icon}@4x.png">
+        <div class="temp">${Math.round(data.main.temp)}°</div>
+        <div class="desc">${data.weather[0].description}</div>
+    `;
+};
+
+searchBtn.onclick = async () => {
+    const city = cityInput.value.trim();
+    if (!city) return;
 
     weatherInfo.innerHTML = "Loading...";
 
     try {
-        
-        const data = await fetchWeather(query);
-        render(data);
+        render(await getWeather(city));
     } catch {
-        try {
-          
-            const data = await fetchWeather(query + ",UZ");
-            render(data);
-        } catch {
-            weatherInfo.innerHTML = "ГОРОД НЕ НАЙДЕН!";
-        }
+        weatherInfo.innerHTML = "❌ City not found";
     }
-}
-
-function render(data) {
-    weatherInfo.innerHTML = `
-        <h2>${data.name}</h2>
-        <div>${Math.round(data.main.temp)}°C</div>
-        <div>${data.weather[0].description}</div>
-        <img src="https://openweathermap.org/img/wn/${data.weather[0].icon}.png">
-    `;
-}
-
-searchBtn.addEventListener("click", submit);
-
-cityInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") submit();
-});
+};

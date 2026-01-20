@@ -2,17 +2,21 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weather App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 <body>
 
+<div id="bg"></div>
+
 <div class="container">
-    <div class="weather-card text-center">
-        <input type="text" id="cityInput" class="form-control" placeholder="City or country">
-        <button class="btn btn-primary" id="searchBtn">Search</button>
+    <div class="weather-card">
+        <h1 class="title">Weather</h1>
+
+        <input type="text" id="cityInput" placeholder="City or country">
+        <button id="searchBtn">Search</button>
+
         <div id="weatherInfo"></div>
     </div>
 </div>
